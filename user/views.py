@@ -31,7 +31,7 @@ from .serializers import (
 )
 
 
-class RegisterEmailView(GenericAPIView):
+class   RegisterEmailView(GenericAPIView):
     serializer_class = RegistrationStartSerializer
     permission_classes = [AllowAny]
     parser_classes = [JSONParser, FormParser, MultiPartParser, PlainTextJSONParser]

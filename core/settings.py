@@ -18,13 +18,14 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    'drf_spectacular',
+    "drf_yasg",
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "user",
     "matching",
     "chats",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -58,15 +59,22 @@ WSGI_APPLICATION = "core.wsgi.application"
 
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env.str("DB_NAME"),
-        "USER": env.str("DB_USER", "postgres"),
-        "PASSWORD": env.str("DB_PASSWORD"),
-        "HOST": env.str("DB_HOST", "localhost"),
-        "PORT": env.str("DB_PORT", "5432"),
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.postgresql",
+#         "NAME": env.str("DB_NAME"),
+#         "USER": env.str("DB_USER", "postgres"),
+#         "PASSWORD": env.str("DB_PASSWORD"),
+#         "HOST": env.str("DB_HOST", "localhost"),
+#         "PORT": env.str("DB_PORT", "5432"),
+#     }
+# }
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -118,51 +126,26 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-SPECTACULAR_SETTINGS = {
-    "TITLE": "AIBuddy API",
-    "DESCRIPTION": """
-## Overview
-API-only backend for auth, matching/invites, and chats (AI + direct).
 
-## Authentication
-- Uses JWT (SimpleJWT).
-- Login: `POST /api/auth/login/`
-- Send `Authorization: Bearer <access_token>` for protected endpoints.
-- Logout: `POST /api/auth/logout/` with refresh token.
 
-## Registration (4-step flow)
-1. `POST /api/auth/register/email/` -> send verification code to email
-2. `POST /api/auth/register/verify/` -> verify code, returns `session_token`
-3. `POST /api/auth/register/password/` -> set password
-4. `POST /api/auth/register/complete/` -> set profile and interests
 
-## Interests
-- List options: `GET /api/auth/interests/`
+# Swagger Config
 
-## Matching + Invites
-- `GET /api/matching/candidates/` -> similar-interest users without existing direct chat
-- `POST /api/matching/invites/` -> send invite
-- `GET /api/matching/invites/incoming/`
-- `GET /api/matching/invites/outgoing/`
-- `POST /api/matching/invites/{invite_id}/accept/` -> creates direct chat if needed
-- `POST /api/matching/invites/{invite_id}/reject/`
+SWAGGER_SETTINGS = {
+    'VALIDATOR_URL': 'http://localhost:8189',
+    'DEFAULT_INFO': 'import.path.to.urls.api_info',
+    'USE_SESSION_AUTH': True,
+    'SECURITY_DEFINITIONS': {
+        'basic': {
+            'type': 'basic'
+        },
+        'Bearer': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header',
+            'description': 'Type in the *\'Value\'* input box below: **\'Bearer &lt;JWT&gt;\'**, '
+                           'where JWT is the JSON web token you get back when logging in.'
+        }
+    }
 
-## Chats
-- Select/create chat: `POST /api/chats/select/`
-  - AI chat: `{ "mode": "ai" }`
-  - Direct chat: `{ "mode": "person", "peer_id": <id> }`
-- List chats: `GET /api/chats/`
-- Chat detail/messages: `GET /api/chats/{chat_id}/`
-- Send message: `POST /api/chats/{chat_id}/messages/`
-
-## AI Commands
-Supported in AI chat, and command-only in direct chat:
-- `#topic` or `#topic <custom topic>`
-- `#task`
-- `#hint`
-- `#answer <your answer>`
-- `#evaluate`
-""",
-    "VERSION": "1.0.0",
-    "SERVE_INCLUDE_SCHEMA": False,
 }
